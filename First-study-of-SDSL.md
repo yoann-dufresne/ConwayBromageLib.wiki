@@ -46,14 +46,14 @@ for (size_t i=0; i < b.size(); i+=100) <br>
     b[i] = 1; <br>
 rank_support_v<1> b_rank(&b); // <- pointer to b <br>
 for (size_t i=0; i<=b.size(); i+= b.size()/4)  <br>
-&nbsp cout << "(" << i << ", " << b_rank(i) << ") ";  <br>
+&nbsp; cout << "(" << i << ", " << b_rank(i) << ") ";  <br>
 Pour faire l’opération rank sur un sd_vector, il nous faut uniquement l’import : #include <sdsl/sd_vector.hpp> <br>
 
 Voici un exemple, on effectue l’opération rank sur des 1 : <br>
 sd_vector<> sdb(b); <br>
 sd_vector<>::rank_1_type sdb_rank(&sdb); <br>
 for (size_t i=0; i<=b.size(); i+= b.size()/4)  <br>
-&nbsp cout << "(" << i << ", " << sdb_rank(i) << ") "; <br>
+&nbsp; cout << "(" << i << ", " << sdb_rank(i) << ") "; <br>
 cout << endl; <br>
 
 # IV - Select
@@ -63,7 +63,7 @@ size_t len = sd_vector<>::rank_1_type (&sd_b)(sd_b.size()); //count the number o
 cout << "There are " << len << " ones" << endl; <br>
 sd_vector<>::select_1_type  sd_b_select(&sd_b); //select for 1, can work for 0 or others <br>
 for(size_t i = 1 ; i <= len ; i++){ <br>
-&nbsp cout << "One " << i << " : " << sd_b_select(i) << endl; <br>
+&nbsp; cout << "One " << i << " : " << sd_b_select(i) << endl; <br>
 } <br>
 
 On utilise len pour éviter d’essayer d’accéder à un indice de 1 qui n’existe pas et éviter ainsi une erreur. <br>
