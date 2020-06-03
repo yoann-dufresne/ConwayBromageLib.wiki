@@ -1,6 +1,5 @@
 
-
-** Remarque : sd_array n’existe pas. On s’est rabattu sur l’étude de sd_vector.** <br>
+**Remarque : sd_array n’existe pas. On s’est rabattu sur l’étude de sd_vector.** <br>
 
 Nous avons étudiés 4 points différent :  <br>
  - bit_vector <br>
@@ -8,7 +7,7 @@ Nous avons étudiés 4 points différent :  <br>
  - rank <br>
  - select <br>
 
-**I - Bit vector** <br>
+#**I - Bit vector** <br>
 
 Pour manipuler cette objet, il faut ajouter : #include <sdsl/bit_vectors.hpp> <br>
 
@@ -22,7 +21,7 @@ bit_vector b(len, 0); <br>
 On peut accéder aux élément par leur indice : b[0] <br>
 Sa taille : b.size() <br>
 
-**II - Sd vector**
+#**II - Sd vector**
 
 Pour manipuler cette objet, il faut ajouter : #include <sdsl/bit_vectors.hpp> <br>
 
@@ -33,12 +32,12 @@ b est un bit_vector <br>
 
 sd_vector<> s = b; //par défaut, si on précise rien entre chevrons, l’objet comprend qu’on comprime un bit_vector. <br>
 
-Remarque : on a l’impression que sd_vector attend obligatoirement un autre objet déjà rempli et qu’il n’est pas possible de le remplir soi-même. De plus, on a passé du temps à essayer de concaténer des objets sd_vector en eux. Mais malheureusement, nous avons pas trouvé de moyens de le faire. On a l’impression que ce n’est pas réalisable. On va tout de même continuer à étudier ce point pour essayer de trouver une solution. <br>
+**Remarque : on a l’impression que sd_vector attend obligatoirement un autre objet déjà rempli et qu’il n’est pas possible de le remplir soi-même. De plus, on a passé du temps à essayer de concaténer des objets sd_vector en eux. Mais malheureusement, nous avons pas trouvé de moyens de le faire. On a l’impression que ce n’est pas réalisable. On va tout de même continuer à étudier ce point pour essayer de trouver une solution.** <br>
 
 On peut accéder aux élément par leur indice : s[0] <br>
 Sa taille : s.size() <br>
 
-**III - Rank**
+#**III - Rank**
 
 Il n’existe pas une fonction rank unique mais une série de fonctions pour différentes structures de données. Pour un objet de type bit_vector, on utilise rank de la façon suivante : <br>
 
@@ -57,7 +56,7 @@ for (size_t i=0; i<=b.size(); i+= b.size()/4)  <br>
     cout << "(" << i << ", " << sdb_rank(i) << ") "; <br>
 cout << endl; <br>
 
-**IV - Select** <br>
+#**IV - Select** <br>
 
 Voici un exemple qui permet d’effectuer une série d’opérations select sur un sd_vector : <br>
 size_t len = sd_vector<>::rank_1_type (&sd_b)(sd_b.size()); //count the number of ones in the sd_vector <br>
