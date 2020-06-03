@@ -7,7 +7,7 @@ Nous avons étudiés 4 points différent :  <br>
  - rank <br>
  - select <br>
 
-#**I - Bit vector** <br>
+#I - Bit vector <br>
 
 Pour manipuler cette objet, il faut ajouter : #include <sdsl/bit_vectors.hpp> <br>
 
