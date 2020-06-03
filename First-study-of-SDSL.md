@@ -9,14 +9,16 @@ Nous avons étudiés 4 points différent :  <br>
 
 # I - Bit vector
 
-Pour manipuler cette objet, il faut ajouter : #include <sdsl/bit_vectors.hpp> <br>
+Pour manipuler cet objet, il faut ajouter : #include <sdsl/bit_vectors.hpp> <br>
 
 Un bit vector est un objet qui permet de stocker dans un vecteur des séries de 1 et de 0. <br>
 Voici les moyens de déclarer et initialiser un bit_vector : <br>
-
+<span style="font-family:Courier New;">
 bit_vector b = {1,1,0,1,0,0,1}; <br>
 bit_vector b(len); <br>
 bit_vector b(len, 0); <br>
+</span>
+
 
 On peut accéder aux élément par leur indice : b[0] <br>
 Sa taille : b.size() <br>
