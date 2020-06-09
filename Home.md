@@ -7,7 +7,7 @@ Welcome to the ConwayBromageLib wiki!
 * [Description markdown](https://en.wikipedia.org/wiki/Markdown)
 * [Description collaborative de l'article](https://github.com/yoann-dufresne/ConwayBromageLib/wiki/CB-article)
 
-## Bit vector library  
+## Bit vector library  
 
 * [SDSL](https://github.com/simongog/sdsl-lite)
 * [sd-array](http://simongog.github.io/sdsl/a00141.html)
@@ -15,3 +15,5 @@ Welcome to the ConwayBromageLib wiki!
 ## Cpp
 
 * [Test performances](https://dev.to/etcwilde/perf---perfect-profiling-of-cc-on-linux-of)
+* [Tests unitaires/fonctionnels](https://github.com/martinmoene/lest)
+* [Intégration continue](https://github.com/marketplace/travis-ci)
