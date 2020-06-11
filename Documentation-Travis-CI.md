@@ -16,11 +16,11 @@ language: #permet de spécifier les langages que l'on utilise
   - cpp
   - python
 
-cpp: c++11 #on précise la version de c++ utilisé
+cpp: c++11 #on précise la version de c++ utilisée
 
-python: "3.6" #on précise la version de python utilisé
+python: "3.6" #on précise la version de python utilisée
 
-compiler: g++ #on précise le compilateur utilisé
+compiler: g++ #on précise le compilateur utilisée
 
 install:    #ici, on met toutes les commandes d'installations à effectuer 
   #installation de sdsl 
@@ -29,7 +29,7 @@ install:    #ici, on met toutes les commandes d'installations à effectuer
   - ./install.sh
 
 script: #ici, on met les commandes nécessaires aux tests
-  - cd $TRAVIS_BUILD_DIR #là où est contenu notre code
+  - cd $TRAVIS_BUILD_DIR #on se place dans le dossier où est contenu notre code
   - python3 gen.py -k 2 -n 16 | sort > sorted_kmers.txt 
   - g++ -std=c++11 -Dlest_FEATURE_AUTO_REGISTER=1 -O3 -DNDEBUG -I ~/include -L ~/lib -o exec Tests.cpp ConwayBromageLib.cpp -lsdsl -ldivsufsort -ldivsufsort64
   - ./exec 
