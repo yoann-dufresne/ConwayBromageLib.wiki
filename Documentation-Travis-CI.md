@@ -33,5 +33,22 @@ script: #ici, on met les commandes nécessaires aux tests
   - python3 gen.py -k 2 -n 16 | sort > sorted_kmers.txt 
   - g++ -std=c++11 -Dlest_FEATURE_AUTO_REGISTER=1 -O3 -DNDEBUG -I ~/include -L ~/lib -o exec Tests.cpp ConwayBromageLib.cpp -lsdsl -ldivsufsort -ldivsufsort64
   - ./exec 
+```
 
+# Remarques
+
+1°) Contrairement à ce qu'on attend, une fois Travis CI mis en place sur le projet. Si on effectue un commit et que les tests échouent, le commit est quand même **effectué**. Il faudra donc faire attention à regarder le résultat des tests.
+
+2°) Les tests effectués par Travis sont un peu lent pour plusieurs raisons. Une des raisons est que à chaque commit il réinstalle la librairie **sdsl-lite**. Une fois que l'installation a été effectué une première fois, il faudrait mettre en cache pour éviter de le réinstaller la prochaine fois. Des tests ont été effectués dans ce but mais malheureusement sans succès. Voici la partie du code utilisé pour tenter de régler ce problème : <br>
+```
+before_install: |
+ if ! [ -f sdsl-lite/ ]; then
+    git clone https://github.com/simongog/sdsl-lite.git;
+    cd sdsl-lite/;
+    ./install.sh;
+  fi
+
+cache:
+  directories:
+    - sdsl-lite/
 ```
