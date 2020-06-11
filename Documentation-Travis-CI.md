@@ -23,16 +23,24 @@ python: "3.6" #on précise la version de python utilisée
 compiler: g++ #on précise le compilateur utilisée
 
 install:    #ici, on met toutes les commandes d'installations à effectuer 
-  #installation de sdsl 
+  #installation de sdsl et lest puis on les place dans un dossier include/
+  install:
+  - cd ~/
+  - mkdir include
   - git clone https://github.com/simongog/sdsl-lite.git
+  - git clone https://github.com/martinmoene/lest.git
   - cd sdsl-lite
   - ./install.sh
+  - cd ../
+  - cp -r ./sdsl-lite/include/sdsl ./include
+  - cp -r ./lest/include/lest ./include
 
 script: #ici, on met les commandes nécessaires aux tests
   - cd $TRAVIS_BUILD_DIR #on se place dans le dossier où est contenu notre code
-  - python3 gen.py -k 2 -n 16 | sort > sorted_kmers.txt 
-  - g++ -std=c++11 -Dlest_FEATURE_AUTO_REGISTER=1 -O3 -DNDEBUG -I ~/include -L ~/lib -o exec Tests.cpp ConwayBromageLib.cpp -lsdsl -ldivsufsort -ldivsufsort64
-  - ./exec 
+  - python3 gen.py -k 2 -n 16 | sort > sorted_kmers.txt
+  - g++ -std=c++11 -Dlest_FEATURE_AUTO_REGISTER=1 -Dlest_FEATURE_COLOURISE=1 -O3 -DNDEBUG -I ~/include -L ~/lib -o Tests.exe Tests.cpp ConwayBromageLib.cpp -lsdsl -ldivsufsort -ldivsufsort64
+  - ./Tests.exe 
+
 ```
 
 # Remarques
