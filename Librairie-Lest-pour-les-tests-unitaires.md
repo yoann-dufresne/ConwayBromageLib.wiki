@@ -12,7 +12,7 @@ Nous nous sommmes principalement servis des éléments ci-dessous pour faire les
 
 ### l'objet tests
 _tests_ est un type d'objet qui va permettre de contrôler l'appel des tests (depuis les _CASE_).<br>
-Il en faut en déclarer au moins 1, mais on peut en déclarer plusieurs si besoin.<br>
+Il faut en déclarer au moins 1, mais on peut en déclarer plusieurs si besoin.<br>
 Exemple : <br>
 ```
 static  tests specification;
@@ -45,4 +45,42 @@ int main(int argc, char* argv[]){
     }
     return cout << "All tests passed\n", EXIT_SUCCESS;
 }
+```
+## Exemple complet
+Exemple de test effectué avec la librairie _sdsl_<br>
+```
+#include <cstdlib>
+#include <string>
+#include "ConwayBromageLib.h"
+#include <lest/lest.hpp> 
+#include <sdsl/sd_vector.hpp>
+#include <sdsl/vectors.hpp>
+
+#define CASE(name) lest_CASE(specification, name)  
+
+using namespace std;
+using namespace sdsl;
+using namespace lest;
+
+
+static  tests specification; 
+
+
+        //Tests of fromFileToSdVector :
+        CASE("fromFileToSdVector : reading from a file : "){
+                sd_vector<>res = fromFileToSdVector("../sorted_kmers.txt");
+                EXPECT_NOT((res.size() == 1 && res[0] == 0)); 
+        }
+
+int main(int argc, char* argv[]){
+    if(int failures = run(specification, argc, argv)){  //run all the test cases
+        return failures;
+    }
+    return cout << "All tests passed\n", EXIT_SUCCESS;
+}
+```
+## Compilation
+Pour compiler, on utilise la ligne de commande suivante : 
+```
+g++ -Wall -Wextra -std=c++11 -Dlest_FEATURE_AUTO_REGISTER=1 -Dlest_FEATURE_COLOURISE=1 -O3 -DNDEBUG -I ~/include -L ~/lib -o Tests.exe Tests.cpp ConwayBromageLib.cpp -lsdsl -ldivsufsort -ldivsufsort64
 ```
