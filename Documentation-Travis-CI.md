@@ -5,9 +5,9 @@ Travis CI est un outil d'intégration continu. Une fois mis en place, il va lanc
 # Comment mettre en place l'outil ?
 
 Pour le mettre en place, il faut procéder en plusieurs étapes. <br>
-1°) Se rendre sur https://travis-ci.com/ et se connecter avec son compte GitHub. Les repository de ce dernier seront synchronisés sur le compte travis. Il nous sera alors possible d'activer l'outil sur chacun des projets.
-2°) Une fois activé sur le projet en question, et que les tests ont bien été codées dans un fichier (que l'on nommera Tests.cpp), il faudra mettre dans le repository du projet un fichier du nom de .travis.yml.
-3°) A cette étape, Travis CI est en place. Pour vérifier si à chaque commit les tests sont réussies ou non, il faudra se rendre sur votre compte travis. A chaque commit, un processus (un peu lent) se lance. On peut visualiser dans sa fenêtre associé comment se déroule les tests.
+1°) Se rendre sur https://travis-ci.com/ et se connecter avec son compte GitHub. Les repository de ce dernier seront synchronisés sur le compte travis. Il nous sera alors possible d'activer l'outil sur chacun des projets. <br>
+2°) Une fois activé sur le projet en question, et que les tests ont bien été codées dans un fichier (que l'on nommera Tests.cpp), il faudra mettre dans le repository du projet un fichier du nom de .travis.yml. <br>
+3°) A cette étape, Travis CI est en place. Pour vérifier si à chaque commit les tests sont réussies ou non, il faudra se rendre sur votre compte travis. A chaque commit, un processus (un peu lent) se lance. On peut visualiser dans sa fenêtre associé comment se déroule les tests.<br>
 
 # Que mettre dans le fichier .travis.yml ?
 
