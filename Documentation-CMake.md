@@ -66,4 +66,4 @@ link_directories(ConwayBromageLib ~/lib)    #Where we put .cpp from sdsl library
 add_executable(ConwayBromageLib ${SRCS} ${HEADERS}) #Create executable ConwayBromageLib
 target_include_directories(ConwayBromageLib PUBLIC ~/include)   #Where we put .h from sdsl and lest libraries : It needs to be after add_executable !!!
 target_link_libraries(ConwayBromageLib sdsl divsufsort divsufsort64)    #Specific flags from sdsdl library
-``
+```
