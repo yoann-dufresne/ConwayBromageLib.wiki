@@ -15,7 +15,8 @@ puis faire : <br>
 ```
 $ ./configure
 ``
-### Cas où openSSL est introuvable
+### Cas où openSSL est introuvable<br>
+
 ```
 $ apt install libssl-dev
 ``
