@@ -3,25 +3,25 @@
 CMake crée des scripts de compilation avec un fichier génériques, **il n'y a pas de dépendance au système**<br>
 Logiciels similaires à CMake : _autotools, scons, jam ..._<br>
 ## Installation de CMake
-```
+``
 $ sudo apt-get install cmake
 ``
 ### Vérifier la version et upgrade au besoin
-```
+``
 $ cmake --version
 ``
 Si vous besoin d'upgrade, aller chercher la dernière version sur le site : _https://cmake.org/download/_<br>
 puis faire : <br>
-```
+``
 $ ./configure
 ``
 ### Cas où openSSL est introuvable<br>
 
-```
+``
 $ apt install libssl-dev
 ``
 puis <br>
-```
+``
 $ make
 ``
 ## La syntaxe
