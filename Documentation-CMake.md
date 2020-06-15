@@ -11,7 +11,7 @@ $ sudo apt-get install cmake
 $ cmake --version
 ``
 Si vous besoin d'upgrade, aller chercher la dernière version sur le site : _https://cmake.org/download/_<br>
-puis faire : <br>
+puis faire :<br>
 ``
 $ ./configure
 ``
@@ -20,7 +20,7 @@ $ ./configure
 ``
 $ apt install libssl-dev
 ``
-puis <br>
+puis<br>
 ``
 $ make
 ``
@@ -30,7 +30,8 @@ Les commentaires : **#**<br>
 On peut utiliser **if()**, **else()** et **elseif()**, comme des fonctions<br>
 Utilisations de variables : **set()**, toutes les variables sont de type string<br>
 ## Composition minimum de CMakeLists.txt
-```
+
+``
 cmake_minimum_required() #version minimum de cmake requise
 project() #le nom du projet
 target_include_directories() #les dépendances à ajouter
@@ -39,12 +40,13 @@ add_executable() #le binaire à produire
 add_library()
 ``
 ## Autres éléments utiles
-### Donner le chemin vers les .cpp d'une librairie externe au projet :<br>
-```
+### Donner le chemin vers les .cpp d'une librairie externe au projet :
+
+``
 link_directories()
 ``
 ## Exemple complet
-```
+``
 cmake_minimum_required(VERSION 3.16)    #The minimal version of cmake we need
                                         #Here we need 3.16 or higher version
 project(ConwayBromageLib)               #The name of the projet, it will be the executable name
