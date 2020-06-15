@@ -10,7 +10,7 @@ $ sudo apt-get install cmake
 ``
 $ cmake --version
 ``
-Si vous besoin d'upgrade, aller chercher la dernière version sur le site : _https://cmake.org/download/_<br>
+Si vous besoin d'upgrade, aller chercher la dernière version sur le site : _https://cmake.org/download/_
 puis faire :<br>
 ``
 $ ./configure
@@ -46,6 +46,7 @@ add_library()
 link_directories()
 ``
 ## Exemple complet
+
 ``
 cmake_minimum_required(VERSION 3.16)    #The minimal version of cmake we need
                                         #Here we need 3.16 or higher version
