@@ -45,6 +45,28 @@ add_library()
 ``
 link_directories()
 ``
+## Appeler une commande depuis le CMakeLists.txt
+
+``
+ EXECUTE_PROCESS()
+``
+Attributs utiles : <br>
+_COMMAND_ suivit de l'instruction à effectuer<br>
+_WORKING_DIRECTORY_ suivit du nom du répertoire dans lequel on va effectuer la commande<br>
+_OUTPUT_QUIET_ Permet d'ignorer la sortie standard ou les erreurs en sorties<br>
+Exemple d'utilisation : <br>
+
+``
+ EXECUTE_PROCESS(COMMAND git submodule update --init external/sdsl-lite  #Verify updates of the submodule
+            WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/..
+            OUTPUT_QUIET
+            )
+``
+## Gérer un élément comme un sous répertoire
+``
+add_subdirectory(nom du répertoire)
+``
+
 ## Exemple complet
 
 ```
