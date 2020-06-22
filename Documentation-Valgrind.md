@@ -17,7 +17,8 @@ Après avoir effectué ses deux commandes, une fenêtre apparaît dans l'applica
 - "Inclusive cost" (abv. 'incl') : indique le pourcentage de temps passé dans les sous-fonctions (qu'appellent notre fonction X) par rapport au temps d’exécution total du programme.
 - "Called" : indique le nombre de fois que la fonction X a été appelée.
 - Pour voir le code source lié à une fonction, cliquer sur la fonction et en haut à droite cliquer sur l’onglet « source code ». Cet onglet montre chaque instruction de la fonction ainsi que différentes informations relatifs aux appels de fonctions à l'intérieur.
-- Pour voir l'arbre des appels d'une fonction, cliquer sur la fonction et en bas à droite cliquer sur l’onglet « Callgraph ».
+- Pour voir l'arbre des appels d'une fonction, cliquer sur la fonction et en bas à droite cliquer sur l’onglet « Callgraph ». Chaque appel de fonction comporte sous son nom le "inclusive cost" cad le pourcentage de temps consacré à l'appel des fonctions suivantes par rapport au temps d'exécution total du programme.
+- Callers (onglet en haut à droite) : une fois cliqué sur la fonction X, dans l'onglet callers on peut voir les fonctions qui ont appelés la fonction X
 
 Si self est haut, il faut chercher à optimiser la fonction elle-même.
 Si self est bas et incl. est haut, mieux vaut chercher à optimiser une des sous-fonctions appelées.
