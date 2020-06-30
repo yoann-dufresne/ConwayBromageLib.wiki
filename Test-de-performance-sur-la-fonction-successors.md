@@ -16,6 +16,7 @@ Pour faire cela, on utilise la classe uniform_int_distribution<uint64_t> qui per
 # Conclusion
 
 Voici le graphique obtenu en procédant ainsi :<br>
+
 [[images/figureOfSuccessorsFunction.png]]
 
 Dans un premier temps, on constate que quelque soit l'encodage, le temps d'exécution augmente linéairement en fonction du pourcentage de présence. Ceci est cohérent avec nos attentes car, d'après le code de la fonction successors, si un k-mer est présent on va effectuer des instructions pour stocker l'information dans un uint8_t et s'il n'est pas présent on fait rien. Donc logiquement, plus le pourcentage de présence est élevé plus on s'attend à effectuer ces instructions et donc plus le temps d'exécution augmente.
