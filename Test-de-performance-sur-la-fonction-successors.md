@@ -6,10 +6,10 @@ Ce test a été réalisé deux fois, une fois avec l'encodage ACGT et une deuxi�
 
 # Explication de la méthode
 
-1) Avec la fonction buildSDVWithXPercentOfPresence, on génère un sd_vector de taille 4^P avec 10% de k-mers canoniques. On retourne ce sd_vector ainsi qu'un vector<int> qui contient 2 fois le nombre de pmers existant. Si par exemple, on a le p-mer AAAAAAAAAAC dans le sd_vector alors on va ajouter les deux k-mers suivants dans le vector\<int\> : AAAAAAAAAA, AAAAAAAAAC. <br>
+1) Avec la fonction buildSDVWithXPercentOfPresence, on génère un sd_vector de taille 4^P avec 10% de k-mers canoniques. On retourne ce sd_vector ainsi qu'un vector\<int\> qui contient 2 fois le nombre de pmers existant. Si par exemple, on a le p-mer AAAAAAAAAAC dans le sd_vector alors on va ajouter les deux k-mers suivants dans le vector\<int\> : AAAAAAAAAA, AAAAAAAAAC. <br>
 
 2) Ensuite, avec la fonction generateTestList, on va générer un vector<int> de k-mers avec la taille et le pourcentage d'existence souhaité.
-Pour faire cela, on utilise la classe uniform_int_distribution<uint64_t> qui permet de générer de très grande nombre. Plus précisément, on génère un nombre compris **entre 0 et allExistingKmers.size() * 100.0/percent** où **allExistingKmers** est le vector<int> générée par la fonction buildSDVWithXPercentOfPresence et **percent** est le pourcentage d'existence (exemple 10 pour 10%). Si le nombre généré est inférieur à la taille de allExistingKmers alors on prend l'élément à l'intérieur à cet indice sinon on génère un k-mer de taille 10 de manière aléatoire qui n'existe pas dans le sd_vector. <br>
+Pour faire cela, on utilise la classe uniform_int_distribution\<uint64_t\> qui permet de générer de très grande nombre. Plus précisément, on génère un nombre compris **entre 0 et allExistingKmers.size() * 100.0/percent** où **allExistingKmers** est le vector\<int\> générée par la fonction buildSDVWithXPercentOfPresence et **percent** est le pourcentage d'existence (exemple 10 pour 10%). Si le nombre généré est inférieur à la taille de allExistingKmers alors on prend l'élément à l'intérieur à cet indice sinon on génère un k-mer de taille 10 de manière aléatoire qui n'existe pas dans le sd_vector. <br>
 
 3) Une fois cette liste de k-mers générée, on va lancer des appels de la fonction successors sur chacun des éléments. Ces derniers sont donc à chaque fois au nombre de 10 millions et représentant des k-mers de taille 10.
 
