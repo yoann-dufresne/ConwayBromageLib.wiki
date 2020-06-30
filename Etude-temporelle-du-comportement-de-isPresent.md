@@ -27,14 +27,16 @@ Pour un encodage _ACTG_ : <br>
 [[images/Test_Metrique_1M_ACTG.png]]
 <br>
 Tout d'abord, on remarque que **plus le pourcentage de présence est élevé, plus le temps d'exécution est faible** et ce, peu importe l'encodage.<br>
-De plus, au vu des __diagrammes barres__, on observe que **le traitement de la présence pour l'encodage _ACGT_ est légèrement plus rapide que pour l'encodage _ACTG_**.<br>
+De plus, au vu des __diagrammes barres__, on observe que **le traitement de la présence pour l'encodage _ACGT_ semble légèrement plus rapide que pour l'encodage _ACTG_**.<br>
 Afin de vérifier la tendance, on va répéter les tests, mais cette fois pour un jeu de 10000000 de données.<br>
 On obtient, pour _ACGT_ : <br>
 [[images/Test_Metrique_10M_ACGT.png ]]
 Pour _ACTG_ : <br>
 [[images/Test_Metrique_10M_ACTG.png ]]
+La superposition des 2 : <br>
+[[images/Comparison.png]]
 <br>
-On observe toujours que l'encodage _ACGT_ a un traitement légèrement plus rapide, mais on ne voit pas d'augmentation significative de l'écart entres les 2 graphes. On peut en déduire que le problème ne semble pas venir du nombre d'éléments analysé.
+On observe finalement que le traitement pour les 2 encodages sont très similaires, malgré qu'ils ne soient pas identiques.
 ## Explications
 ### Un pourcentage de présence plus élevé induit un temps d'exécution plus faible
 Le fait qu'un pourcentage de présence élevé induise un temps d'exécution faible est logique et était attendu du fait de l'architecture de _isPresent_.<br>
@@ -54,11 +56,9 @@ Extrait de _isPresent_ :<br>
 ```
 S'en suit l'effet suivant : **plus il y a d'éléments présents dans le jeu de tests, moins l'on parcourera de conditions puisque l'on s'arrête dès qu'il y en a une vraie**.<br>
 Si on contraire, il y a peu d'éléments présents, le programme va plus souvent tester la totalité des conditions, ce qui lui fera perdre du temps.
-### isPresent pour _ACGT_ semble légèrement plus rapide
-Ce phénomène vient forcément du fait qu'il y a un traitement qui s'opère différemment pour _ACGT_ et _ACTG_.<br>
-Dans _isPresent_, on fait appel à _getCanonical_ qui lui même fait appel à _reverseComplement_. _reverseComplement_ dépend de l'encodage choisi et on observe que les 2 versions ne sont pas identiques. En effet, la version de _reverseComplement_ pour _ACTG_ possède une ligne en plus : 
-``
-res = res ^ 0xAAAAAAAAAAAAAAAA;
-``
-<br> On peut supposer qu'une ligne en plus pourrait être responsable d'un temps légèrement plus long. Il faudra faire des tests de performance et regarder si on peut améliorer _reverseComplement_ pour _ACTG_.
+### Les encodages _ACGT_ et _ACTG_
+Le temps de traitement est très similaire pour les 2 encodages.
+On peut penser que les légères différences observées peuvent venir du fait que certaines opérations sont différentes pour _ACGT_ et _ACTG_.<br>
+Dans _isPresent_, on fait appel à _getCanonical_ qui lui même fait appel à _reverseComplement_. _reverseComplement_ dépend de l'encodage choisi et on observe que les 2 versions ne sont pas identiques.<br>
+Les différences temporelles restent cependant mineures entres les 2 encodages, et c'est ce que nous souhaitions.
  
