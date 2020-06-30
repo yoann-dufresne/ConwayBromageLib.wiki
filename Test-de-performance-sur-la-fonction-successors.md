@@ -1,1 +1,23 @@
+# Explication du test
+
+Le test consiste à appeler la fonction successors sur une liste de 10 millions de k-mers de taille 10. Ce test sera répété 9 fois : une première fois sur une liste avec 10% de k-mers présent, une seconde fois avec 20% de présent, ..., et une dernière fois avec 90% de présence.
+Le sd_vector sur lequel on teste est à un sd_vector de taille (4^P) avec P=11. Il est rempli à 10% avec que des k-mers canoniques selon l'encodage approprié.
+Ce test a été réalisé deux fois, une fois avec l'encodage ACGT et une deuxième fois avec ACTG, dans le but d'observer s'il y a une différence.
+
+# Explication de la méthode
+
+1) Avec la fonction buildSDVWithXPercentOfPresence, on génère un sd_vector de taille 4^P avec 10% de k-mers canoniques. On retourne ce sd_vector ainsi qu'un vector<int> qui contient 2 fois le nombre de pmers. Si par exemple, on a le p-mer AAAAAAAAAAC dans le sd_vector alors on va ajouter les deux k-mers suivants dans le vector<int> : AAAAAAAAAA, AAAAAAAAAC. <br>
+
+2) Ensuite, avec la fonction generateTestList, on va générer un vector<int> de k-mers avec la taille et le pourcentage d'existence souhaité.
+Pour faire cela, on utilise la classe uniform_int_distribution<uint64_t> qui permet de générer de très grande nombre. Plus précisément, on génère un nombre compris **entre 0 et allExistingKmers.size() * 100.0/percent** où **allExistingKmers** est le vector<int> générée par la fonction buildSDVWithXPercentOfPresence et **percent** est le pourcentage d'existence (exemple 10 pour 10%). Si le nombre généré est inférieur à la taille de allExistingKmers alors on prend l'élément à l'intérieur à cet indice sinon on génère un k-mer de taille 10 de manière aléatoire qui n'existe pas dans le sd_vector. <br>
+
+3) Une fois cette liste de k-mers générée, on va lancer des appels de la fonction successors sur chacun des éléments. Ces derniers sont donc à chaque fois au nombre de 10 millions et représentant des k-mers de taille 10.
+
+# Conclusion
+
+Voici le graphique obtenu en procédant ainsi :<br>
 [[images/figureOfSuccessorsFunction.png]]
+
+Dans un premier temps, on constate que quelque soit l'encodage, le temps d'exécution augmente linéairement en fonction du pourcentage de présence. Ceci est cohérent avec nos attentes car, d'après le code de la fonction successors, si un k-mer est présent on va effectuer des instructions pour stocker l'information dans un uint8_t et s'il n'est pas présent on fait rien. Donc logiquement, plus le pourcentage de présence est élevé plus on s'attend à effectuer ces instructions et donc plus le temps d'exécution augmente.
+
+Dans un second temps, on remarque que la courbe avec l'encodage ACGT (en bleu) et celle avec l'encodage ACTG (en rouge) se superpose quasi-parfaitement. Ceci est très bon signe car cela signifie que la définition de l'encodage n'entre pas en compte dans le temps d'exécution. Ce qui est une chose souhaitée.
