@@ -1,1 +1,1 @@
-[[images/figureOfSuccessorsFunction.png]]
+a
