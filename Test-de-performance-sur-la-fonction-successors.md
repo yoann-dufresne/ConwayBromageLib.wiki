@@ -58,6 +58,7 @@ uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
 [[images/memory_figure_successors/successors_ACGT_10million_70percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_80percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_90percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_100percent.png]]
 
 [[images/memory_figure_successors/successors_ACTG_10million_10percent.png]]
 [[images/memory_figure_successors/successors_ACTG_10million_20percent.png]]
@@ -68,3 +69,4 @@ uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
 [[images/memory_figure_successors/successors_ACTG_10million_70percent.png]]
 [[images/memory_figure_successors/successors_ACTG_10million_80percent.png]]
 [[images/memory_figure_successors/successors_ACTG_10million_90percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_100percent.png]]
