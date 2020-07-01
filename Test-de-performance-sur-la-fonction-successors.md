@@ -56,10 +56,15 @@ Pour analyser la mémoire, on procède de la même manière. On utilise les comm
 - mprof run ./executable
 - mplot --flame
 
-Les résultats obtenus nous font penser que le logiciel n'est pas adapté à notre étude car on pense que les résultats sont faux :
-Les éléments qui nous font penser ça sont les analyses suivantes :
+Les résultats obtenus nous font penser que le logiciel n'est pas adapté à notre étude car on pense que les résultats **sont faux** :
+On pense cela car lorsqu'on transforme le fichier ecoli_count.txt dans un objet sd_vector, on obtient le graphique suivant :
+[[images/memory_figure_successors/ecoli_count_only_with_flame.png]]
+
+**On constate que le maximum est aux alentours de 240 MiB (=251,658 MB) alors que la fonction sdsl::size_in_mega_bytes() appliqué sur le sd_vector nous renvoie 440 MB. Il y'a quasiment un rapport de deux entre la réalité et les données renvoyés par mprof.**
 
 Voici les résultats obtenus : <br>
+
+Pour remarque, on observe à chaque fois une montée à 40 MiB. C'est la taille que prend le vector<int> de 10 millions d'éléments. Après cette montée, on effectue les appels à la fonction successors. On constate qu'il n'y a pas de variations (visible en tout cas) ce qui prouve que la fonction successors ne consomme que très peu de mémoire. Ceci était attendu car on stocke de très petites données dans cette fonction.
 
 [[images/memory_figure_successors/successors_ACGT_10million_10percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_20percent.png]]
