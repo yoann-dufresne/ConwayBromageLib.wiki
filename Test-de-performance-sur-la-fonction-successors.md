@@ -1,10 +1,11 @@
-# Explication du test
+# Analyse du temps d'exécution
+## Explication du test
 
 Le test consiste à appeler la fonction successors sur une liste de 10 millions de k-mers de taille 10. Ce test sera répété 9 fois : une première fois sur une liste avec 10% de k-mers présent, une seconde fois avec 20% de présent, ..., et une dernière fois avec 90% de présence.
 Le sd_vector sur lequel on teste est à un sd_vector de taille (4^P) avec P=11. Il est rempli à 10% avec que des k-mers canoniques selon l'encodage approprié.
 Ce test a été réalisé deux fois, une fois avec l'encodage ACGT et une deuxième fois avec ACTG, dans le but d'observer s'il y a une différence.
 
-# Explication de la méthode
+## Explication de la méthode
 
 1) Avec la fonction buildSDVWithXPercentOfPresence, on génère un sd_vector de taille 4^P avec 10% de k-mers canoniques. On retourne ce sd_vector ainsi qu'un vector\<int\> qui contient 2 fois le nombre de pmers existant. Si par exemple, on a le p-mer AAAAAAAAAAC dans le sd_vector alors on va ajouter les deux k-mers suivants dans le vector\<int\> : AAAAAAAAAA, AAAAAAAAAC. <br>
 
@@ -13,7 +14,7 @@ Pour faire cela, on utilise la classe uniform_int_distribution\<uint64_t\> qui p
 
 3) Une fois cette liste de k-mers générée, on va lancer des appels de la fonction successors sur chacun des éléments. Ces derniers sont donc à chaque fois au nombre de 10 millions et représentant des k-mers de taille 10.
 
-# Conclusion
+## Analyse
 
 Voici le graphique obtenu en procédant ainsi :<br>
 
@@ -46,3 +47,24 @@ uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
         Pmer++; //equals to XA then XC then XG then XT
     }
 ```
+# Analyse de la consommation mémoire
+
+[[images/memory_figure_successors/successors_ACGT_10million_10percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_20percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_30percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_40percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_50percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_60percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_70percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_80percent.png]]
+[[images/memory_figure_successors/successors_ACGT_10million_90percent.png]]
+
+[[images/memory_figure_successors/successors_ACTG_10million_10percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_20percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_30percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_40percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_50percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_60percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_70percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_80percent.png]]
+[[images/memory_figure_successors/successors_ACTG_10million_90percent.png]]
