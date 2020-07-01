@@ -25,7 +25,7 @@ Puis le graphe total du code :<br>
 ## Observations
 ### La mémoire utilisée pour _isPresent_
 En nous servant des graphes précédents, on observe que l'utilisation mémoire ne varie pas sur la partie concernant _isPresent_.<br>
-En observant tous les graphes, on se rend compte que peu importe le pourcentage de présence de départ, l'utilisation mémoire est toujours la même, soit environs **80,8 MiB**
+En observant tous les graphes, on se rend compte que peu importe le pourcentage de présence de départ, l'utilisation mémoire est toujours la même.<br> Les **80,8 MiB** proviennent de la création du _int_vector_, _isPresent()_ ne consome donc presque rien.
 ### Le temps d'utilisation de la mémoire
 On peut observer les 2 extrêmes pour regarder s'il y a une variation notable (toujours avec l'encodage _ACGT_).<br>
 Pour un pourcentage de présence de 0% : 
@@ -34,7 +34,7 @@ Pour un pourcentage de présence de 100% :
 [[images/complete100.png]]
 Tout d'abord, on remarque que le temps d'utilisation mémoire de la première partie ne varie quasiment pas entre les 2 graphes (**entre 0,94 et 0,96 secondes**).<br>
 On observe que **plus le pourcentage de présence est élevé, plus le temps d'utilisation mémoire est faible**. Cette observation était souhaitée puisqu'elle vient appuyer les observations déjà faites pour la partie temporelle.<br>
-On en déduit donc que, pour un jeu de 10000000 de données, on utilisera **80,8 MiB pendant environs 2 secondes pour le cas le plus favorable** (tous les éléments sont présents) et **80,8 MiB pendant environs 6 à 6,5 secondes pour le cas le plus défavorable** (aucuns éléments ne sont présents).
+On en déduit donc que, pour un jeu de 10000000 de données, on utilisera de la mémoire **pendant environs 2 secondes pour le cas le plus favorable** (tous les éléments sont présents) et **pendant environs 6 à 6,5 secondes pour le cas le plus défavorable** (aucuns éléments ne sont présents).
 ### Les encodages _ACGT_ et _ACTG_
 Comme pour l'étude temporelle, on va regarder si les encodages influencent l'utilisation mémoire. On prend pour exemple les tracés pour un pourcentage de présence de 70.<br>
 Graphe pour ACGT : 
