@@ -64,9 +64,9 @@ On pense cela car lorsqu'on transforme le fichier ecoli_count.txt en un objet sd
 
 Voici les résultats obtenus sur les appels à la fonction successors : <br>
 
-Pour remarque, on observe à chaque fois une montée à 40 MiB. C'est la taille que prend le vector<int> de 10 millions d'éléments. La taille occupée par le sd_vector est de 0.3 MB. Après cette montée, on effectue les appels à la fonction successors. On constate qu'il n'y a pas de variations (visible en tout cas) ce qui prouve que la fonction successors ne consomme que très peu de mémoire. Ceci était attendu car on stocke de très petites données dans cette fonction.
+Pour remarque, on observe à chaque fois une montée à 40 MiB. C'est la taille que prend le vector<int> de 10 millions d'éléments. La taille occupée par le sd_vector est de 0.3 MB. Après cette montée, on effectue les appels à la fonction successors. On constate qu'il n'y a pas de variations (visible en tout cas) ce qui prouve **que la fonction successors ne consomme que très peu de mémoire**. Ceci était attendu car on stocke de très petites données dans cette fonction.
 
-Appels à successors en encodage ACGT
+## Appels à successors en encodage ACGT
 
 [[images/memory_figure_successors/successors_ACGT_10million_10percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_20percent.png]]
@@ -79,7 +79,7 @@ Appels à successors en encodage ACGT
 [[images/memory_figure_successors/successors_ACGT_10million_90percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_100percent.png]]
 
-Appels à successors en encodage ACTG
+## Appels à successors en encodage ACTG
 
 [[images/memory_figure_successors/successors_ACTG_10million_10percent.png]]
 [[images/memory_figure_successors/successors_ACTG_10million_20percent.png]]
