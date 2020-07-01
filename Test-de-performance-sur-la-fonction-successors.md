@@ -19,6 +19,30 @@ Voici le graphique obtenu en procédant ainsi :<br>
 
 [[images/figureOfSuccessorsFunction.png]]
 
-Dans un premier temps, on constate que quelque soit l'encodage, le temps d'exécution augmente linéairement en fonction du pourcentage de présence. Ceci est cohérent avec nos attentes car, d'après le code de la fonction successors, si un k-mer est présent on va effectuer des instructions pour stocker l'information dans un uint8_t et s'il n'est pas présent on fait rien. Donc logiquement, plus le pourcentage de présence est élevé plus on s'attend à effectuer ces instructions et donc plus le temps d'exécution augmente.
+Dans un premier temps, on constate que quelque soit l'encodage, le temps d'exécution augmente linéairement en fonction du pourcentage de présence. Ceci est cohérent avec nos attentes car, d'après le code de la fonction successors, si un k-mer est présent on va effectuer des instructions pour stocker l'information dans un uint8_t (cf.extrait du code ci-dessous) et s'il n'est pas présent on fait rien. Donc logiquement, plus le pourcentage de présence est élevé plus on s'attend à effectuer ces instructions et donc plus le temps d'exécution augmente.
 
 Dans un second temps, on remarque que la courbe avec l'encodage ACGT (en bleu) et celle avec l'encodage ACTG (en rouge) se superpose quasi-parfaitement. Ceci est très bon signe car cela signifie que la définition de l'encodage n'entre pas en compte dans le temps d'exécution. Ce qui est une chose souhaitée.
+
+Extrait du code de successors :
+```
+uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
+    for(int i = 0; i < 4; i++){
+        if(m_sequence[m_kmerManipulator->getCanonical(Pmer)]){ //if the pmer is present 
+            uint64_t successorKmer = Pmer%limit; //get the last KmerSize caracters
+            nextSuccessors.push_back(successorKmer);
+            //if compressedSeq.size() = 256 (P=4) then compressedSeq.size() >> 2 = 64 ==> AACA%64 ==> ACA (i_next_kmer)
+            string PmerStr = m_kmerManipulator->decode(Pmer);
+            char lastLetter = PmerStr[PmerStr.size()-1];
+            //we set the concerned bit to 1
+            if(lastLetter == 'A') 
+                res = res ^ 128; 
+            else if(lastLetter == 'C')      
+                res = res ^ 64;
+            else if(lastLetter == 'G') 
+                res = res ^ 32;
+            else if(lastLetter == 'T')
+                res = res ^ 16;
+        }
+        Pmer++; //equals to XA then XC then XG then XT
+    }
+```
