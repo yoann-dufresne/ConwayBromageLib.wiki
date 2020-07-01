@@ -62,9 +62,9 @@ On pense cela car lorsqu'on transforme le fichier ecoli_count.txt en un objet sd
 
 **On constate que le maximum est aux alentours de 240 MiB (=251,658 MB) alors que la fonction sdsl::size_in_mega_bytes() appliqué sur le sd_vector nous renvoie 440 MB. Il y'a quasiment un rapport de deux entre la réalité et les données renvoyés par mprof.**
 
-Voici les résultats obtenus sur les appels à la fonction successors : <br>
+Dans les deux parties suivantes vous trouverez les tests de consommations mémoire appliqué sur la fonction successors. <br>
 
-Pour remarque, on observe à chaque fois une montée à 40 MiB. C'est la taille que prend le vector<int> de 10 millions d'éléments. La taille occupée par le sd_vector est de 0.3 MB. Après cette montée, on effectue les appels à la fonction successors. On constate qu'il n'y a pas de variations (visible en tout cas) ce qui prouve **que la fonction successors ne consomme que très peu de mémoire**. Ceci était attendu car on stocke de très petites données dans cette fonction.
+On remarque, on observe à chaque fois une montée à 40 MiB. C'est la taille que prend le vector<int> de 10 millions d'éléments. La taille occupée par le sd_vector est de 0.3 MB d'après la fonction sdsl::size_in_mega_bytes(). Après cette montée, on effectue les appels à la fonction successors. On constate qu'il n'y a pas de variations (visible en tout cas) ce qui prouve que **la fonction successors ne consomme que très peu de mémoire**. Ceci était attendu car on stocke de très petites données dans cette fonction.
 
 ## Appels à successors en encodage ACGT
 
