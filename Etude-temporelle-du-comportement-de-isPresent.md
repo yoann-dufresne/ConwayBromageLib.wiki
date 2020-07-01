@@ -36,7 +36,7 @@ Pour _ACTG_ : <br>
 La superposition des 2 : <br>
 [[images/Comparison.png]]
 <br>
-On observe finalement que le traitement pour les 2 encodages sont très similaires, malgré qu'ils ne soient pas identiques.
+On observe finalement que les traitements pour les 2 encodages sont très similaires, malgré qu'ils ne soient pas identiques.
 ## Explications
 ### Un pourcentage de présence plus élevé induit un temps d'exécution plus faible
 Le fait qu'un pourcentage de présence élevé induise un temps d'exécution faible est logique et était attendu du fait de l'architecture de _isPresent_.<br>
