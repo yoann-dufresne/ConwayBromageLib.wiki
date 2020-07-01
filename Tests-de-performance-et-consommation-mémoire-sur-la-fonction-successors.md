@@ -5,6 +5,8 @@ Le test consiste à appeler la fonction successors sur une liste de 10 millions 
 Le sd_vector sur lequel on teste est à un sd_vector de taille (4^P) avec P=11. Il est rempli à 10% avec que des k-mers canoniques selon l'encodage approprié.
 Ce test a été réalisé deux fois, une fois avec l'encodage ACGT et une deuxième fois avec ACTG, dans le but d'observer s'il y a une différence.
 
+Remarque : Pour remplir le sd_vector à 10% on met à 1 les 10% premiers p-mers canoniques.
+
 ## Explication de la méthode
 
 1) Avec la fonction buildSDVWithXPercentOfPresence, on génère un sd_vector de taille 4^P avec 10% de k-mers canoniques. On retourne ce sd_vector ainsi qu'un vector\<int\> qui contient 2 fois le nombre de pmers existant. Si par exemple, on a le p-mer AAAAAAAAAAC dans le sd_vector alors on va ajouter les deux k-mers suivants dans le vector\<int\> : AAAAAAAAAA, AAAAAAAAAC. <br>
