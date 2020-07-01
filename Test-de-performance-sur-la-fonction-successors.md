@@ -49,6 +49,18 @@ uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
 ```
 # Analyse de la consommation mémoire
 
+## Méthode
+
+Pour analyser la mémoire, on procède de la même manière. On utilise les commandes suivantes pour tracer la consommation mémoire du programme : <br>
+- commande de compilation 
+- mprof run ./executable
+- mplot --flame
+
+Les résultats obtenus nous font penser que le logiciel n'est pas adapté à notre étude car on pense que les résultats sont faux :
+Les éléments qui nous font penser ça sont les analyses suivantes :
+
+Voici les résultats obtenus : <br>
+
 [[images/memory_figure_successors/successors_ACGT_10million_10percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_20percent.png]]
 [[images/memory_figure_successors/successors_ACGT_10million_30percent.png]]
