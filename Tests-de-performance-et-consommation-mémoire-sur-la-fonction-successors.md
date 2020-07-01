@@ -22,7 +22,7 @@ Voici le graphique obtenu en procédant ainsi :<br>
 
 Dans un premier temps, on constate que quelque soit l'encodage, le temps d'exécution augmente linéairement en fonction du pourcentage de présence. Ceci est cohérent avec nos attentes car, d'après le code de la fonction successors, si un k-mer est présent on va effectuer des instructions pour stocker l'information dans un uint8_t (cf.extrait du code ci-dessous) et s'il n'est pas présent on fait rien. Donc logiquement, plus le pourcentage de présence est élevé plus on s'attend à effectuer ces instructions et donc plus le temps d'exécution augmente.
 
-Dans un second temps, on remarque que la courbe avec l'encodage ACGT (en bleu) et celle avec l'encodage ACTG (en rouge) se superpose quasi-parfaitement. Ceci est très bon signe car cela signifie que la définition de l'encodage n'entre pas en compte dans le temps d'exécution. Ce qui est une chose souhaitée.
+Dans un second temps, on remarque que la courbe avec l'encodage ACGT (en rouge) et celle avec l'encodage ACTG (en bleu) se superpose quasi-parfaitement. Ceci est très bon signe car cela signifie que la définition de l'encodage n'entre pas en compte dans le temps d'exécution. Ce qui est une chose souhaitée.
 
 Extrait du code de successors :
 ```
