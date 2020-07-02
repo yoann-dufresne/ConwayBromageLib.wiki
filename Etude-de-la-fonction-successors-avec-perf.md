@@ -130,7 +130,7 @@ uint64_t limit = m_sequence.size() >> 2; Le résultat de ce calcul est toujours 
 Pour éviter ce calcul, on peut donc stocker ce résultat dans un attribut lors de la creation de l'objet et faire appel à celui-ci.
 Résultat : En faisant ceci, on observe une diminution de la valeur de self de la fonction successors de 1.16% ce qui est très appréciable pour une si petite modification.
 Voir image ci-dessous : 
-[[images/perf_test_image3_hypothese_limit]]
+[[images/perf_murat/test_perf_image3_hypothese_limit.png]]
 
 2) Dans la partie 2 et la partie 3, on effectue des accès à des cases de certain indice dans le sd_vector. POur la partie 2 les indices sont toujours [i, i+1, i+2, i+3]
 De même pour la partie 3, c'est [j, j+(1*2^K), j+(2*2^K), j+(3*2^K)]. Avec i!=j et K = taille du Kmer (Pas Pmer).
