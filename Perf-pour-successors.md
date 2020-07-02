@@ -133,7 +133,7 @@ Voir image ci-dessous :
 [[images/perf_murat/test_perf_image3_hypothese_limit.png]]
 
 2) Dans la partie 2 et la partie 3, on effectue des accès à des cases de certain indice dans le sd_vector. POur la partie 2 les indices sont toujours [i, i+1, i+2, i+3]
-De même pour la partie 3, c'est [j, j+(1*2^K), j+(2*2^K), j+(3*2^K)]. Avec i!=j et K = taille du Kmer (Pas Pmer).
+De même pour la partie 3, c'est [j, j+(1\*2^K), j+(2\*2^K), j+(3\*2^K)]. Avec i!=j et K = taille du Kmer (Pas Pmer).
 On pourrait se demander s'il n'existe pas une méthode dans la librairie sdsl qui permet de regarder en une seule fois dans une plage d'indice.
 Après recherche, dans le fichier sd_vector.hpp, il existe bien une tel fonction :
 ```
