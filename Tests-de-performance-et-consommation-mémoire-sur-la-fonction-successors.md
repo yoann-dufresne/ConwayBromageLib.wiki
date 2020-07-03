@@ -63,6 +63,7 @@ On pense cela car lorsqu'on transforme le fichier ecoli_count.txt en un objet sd
 [[images/memory_figure_successors/ecoli_count_only_with_flame.png]]
 
 **On constate que le maximum est aux alentours de 240 MiB (=251,658 MB) alors que la fonction sdsl::size_in_mega_bytes() appliqué sur le sd_vector nous renvoie 440 MB. Il y'a quasiment un rapport de deux entre la réalité et les données renvoyés par mprof.**
+**EDIT: après vérification avec la commande linux htop il semble que mprof soit plus proche de la réalité que la fonction size_in_mega_byte**
 
 Dans les deux parties suivantes vous trouverez les tests de consommations mémoire appliqué sur la fonction successors. <br>
 
