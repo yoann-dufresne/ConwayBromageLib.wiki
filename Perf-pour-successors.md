@@ -292,4 +292,100 @@ uint8_t ConwayBromage::successors(uint64_t Kmer) const{
 }
 ```
 
-Autre piste : parallélisation + 
+## Parallélisation avec la librairie open mp
+
+On a pensé que la fonction serait plus rapide si on parallélise les taches à l'intérieur. Sur mon PC, le nombre de thread optimal est 2.
+Voici le code obtenu en parallélisant : 
+```
+uint8_t ConwayBromage::successors(uint64_t Kmer) const{
+    uint8_t res = 0;
+    if(Kmer > m_limit) { //we must have nonCompressedKmer < 4^(P-1)
+        cout << "The value of the kmer must be equal or inferior to 4^(P-1) i.e " << m_limit << endl;
+        return res; //empty
+    }
+    omp_set_dynamic(0); //evite que ompc change de lui-meme le nb de thread au cours du temps
+    //we build the eight possible successors    
+    //4 next pmers
+    uint64_t Pmer = Kmer << 2; //<-> XA where X is the Kmer
+    uint64_t next[4] = {Pmer, Pmer+1, Pmer+2, Pmer+3};//equals to XA then XC then XG then XT
+
+    int numberOfBitsToShift = (m_kmerSize-1) << 1;
+    uint64_t predecessors[4] = {Kmer, Kmer + (1 << numberOfBitsToShift), Kmer + (2 << numberOfBitsToShift), Kmer + (3 << numberOfBitsToShift)};
+    //La directive parallel for est un raccourci pour une région parallel qui contient une seule directive for.
+    int ones[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    int i = 0;
+    #pragma omp parallel for num_threads(2) private(i)
+    for(i = 0; i < 4; i++){
+        //cout << "nb de threads : " << omp_get_num_threads() << endl; 
+        //omp_get_num_threads routine returns the number of threads in the team executing the parallel
+        // region to which the routine region binds. If called from the sequential part of a program, this routine returns 1.
+        if(m_sequence[m_kmerManipulator->getCanonical(next[i])]){ //if the pmer is present 
+            //if compressedSeq.size() = 256 (P=4) then compressedSeq.size() >> 2 = 64 ==> AACA%64 ==> ACA (i_next_kmer)
+            string PmerStr = m_kmerManipulator->decode(next[i]);
+            char lastLetter = PmerStr[PmerStr.size()-1];
+            //we set the concerned bit to 1
+            if(lastLetter == 'A') 
+                ones[0] = 1;
+            else if(lastLetter == 'C')      
+                ones[1] = 1;
+            else if(lastLetter == 'G') 
+                ones[2] = 1;
+            else if(lastLetter == 'T')
+                ones[3] = 1;
+        }
+        if(m_sequence[m_kmerManipulator->getCanonical(predecessors[i])]){
+            string PmerStr = m_kmerManipulator->decode(predecessors[i]);
+            char lastLetter = PmerStr[0];
+            //we set the concerned bit to 1
+            if(lastLetter == 'A')
+                ones[4] = 1;
+            else if(lastLetter == 'C')      
+                ones[5] = 1;
+            else if(lastLetter == 'G')
+                ones[6] = 1;
+            else if(lastLetter == 'T')
+                ones[7] = 1;
+        }
+    }
+    uint8_t take = 1;
+    for(int i = 7; i >= 0; i--){
+        if(ones[i]) 
+            res = res ^ take;
+        take = take << 1;
+    }
+    return res;
+}
+``` 
+ Pour tester ce code, j'ai utilisé le code ci-dessous. Je fais 4^11 appels à la fonction successors sur un sd_vector de taille 4^12 entièrement vide.
+
+ ```
+    //test
+	int PmerSize = 12;
+    KmerManipulatorACTG km(PmerSize);
+    int probabilityForSDV = 10;
+
+    //construction of the sd_vector
+    sd_vector<> sdv = bit_vector(pow(4, PmerSize), 0);
+
+    //construction of the ConwayBromage
+    ConwayBromage cb(sdv, &km);
+    cout << "Construction finished." << endl;
+
+    uint64_t limit = pow(4, PmerSize-1);
+    cout << "Kmer Limit Value : " << limit << endl;
+    auto b = std::chrono::high_resolution_clock::now();
+    for(int i = 0; i < limit; i++){
+        cb.successors(i);
+    }
+    auto e = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = e - b;
+    cout << "Time get_int (ms): " << elapsed.count() << endl;
+
+ ```
+
+ **Résultat** : le code avec la version qui utilise openMP exécute ce test en 6.5 secondes tandis que le même code sans parallélisation l'exécute en 0.5 secondes.
+ C'est beaucoup plus lent. On pense que c'est le temps pour mettre en place les threads qui est lent.
+ Voici l'analyse perf associé avec threads:
+ [[images/perf_murat/avec_thread.png]]
+ Et sans threads :
+ [[images/perf_murat/sans_thread.png]]
