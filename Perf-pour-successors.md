@@ -385,8 +385,10 @@ uint8_t ConwayBromage::successors(uint64_t Kmer) const{
 
  **Résultat** : le code avec la version qui utilise openMP exécute ce test en 6.5 secondes tandis que le même code sans parallélisation l'exécute en 0.5 secondes. 
 **Conclusion**: Il faudra éviter l'utilisation des threads.
- C'est beaucoup plus lent. On pense que c'est le temps pour mettre en place les threads qui est lent.
+ C'est beaucoup plus lent. On pense que c'est le temps pour mettre en place les threads qui est long.
  Voici l'analyse perf associé avec threads:
  [[images/perf_murat/avec_thread.png]]
+<br>
+On constate que beaucoup de temps est alloué pour la gestion des threads.
  <br><br>Et sans threads :<br>
  [[images/perf_murat/sans_thread.png]]
