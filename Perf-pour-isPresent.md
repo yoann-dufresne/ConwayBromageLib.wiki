@@ -57,3 +57,89 @@ _perf_ pour les conditions triées (regarder l'élément isPresentFor) :
 Comparaison des temps d'exécution pour isPresent avec conditions triées et non triées : 
 [[images/perfIsPresent/Test_metrique_sorted_unsorted.png]]
 Le tri ne semble pas engendrer de changements significatifs. Il va falloir regarder s'il est possible d'améliorer le point chaud que représente _getCanonical_ plutôt que d'essayer de l'optimiser dans _isPresent_.
+# AVX pour améliorer les performances
+## Introduction d'_AVX_
+AVX est un jeu d'instructions des processeurs _Intel_ et _AMD_. L'utilisation de ces instructions dans notre code va nous permettre d'utiliser une "fausse" parallélisation, ce qui devrait théoriquement améliorer les performances.<br>
+Dans notre cas, _AVX2_ est particulièrement intéressant puisqu'il élargit les instructions d'_AVX_ et de _SSE_ en 256 bits. Comme nous utilisons des _uint64_t_, cela nous permettra de paralléliser les actions sur 4 variables.
+### Utiliser les instructions d'_AVX_
+Dans le code : 
+``
+#include<immintrin.h>
+``
+<br> Dans la ligne de compilation : 
+``
+-mavx2 //pour les instructions AVX et AVX2
+``
+### Les instructions utiles
+Pour les moment, nous avons observé quelques instructions que nous pensons utiles pour _isPresent_ :<br>
+L'instruction 
+``
+__m256i x;
+``
+ permet de déclarer un vecteur de 256 bits qui contient des _int_ (en l'occurrence des _long long int_).<br>
+Cette déclaration est particulièrement intéressante car nous ne manipulons que des nombres entiers, notamment pour se déplacer dans les _sd_vector_. La version pour déclarer les _float_ est : 
+``
+__256 x;
+``
+<br>
+Il y a plusieurs fonctions intéressantes pour l'initialisation :<br>
+``
+__m256i x = _m256_set_epi64x(0, 1, 2, 3)
+``
+ va permettre d'initialiser le vecteur avec les _int_ en paramètre, sous forme de _long long int_.<br>
+**Remarque : ** avec cette fonction, le vecteur sera composé comme suit : _x = [3, 2, 1, 0]_<br>
+Pour avoir un vecteur de la forme _x = [0, 1, 2, 3]_, il faut utiliser : 
+``
+__m256i x = _m256_setr_epi64x(0, 1, 2, 3)
+``
+<br> Si l'on veut un vecteur composé que d'un unique nombre : 
+``
+__m256i x = _m256_set1_epi64x(2) //remplis le vecteur de 4 long long int 2
+``
+<br>Si l'on veut remplacer un élément dans le ___m256i_ : 
+``
+x = _mm256_insert_epi64(x, 3, 2); //dans x, je remplace par 3 l'élément à l'emplacement 2
+``
+## Application d'AVX pour _isPresent_
+_isPresent_ appelle _getCanonical_ qui elle-même appelle _reverseComplement_. On a vu dans _perf_ que _getCanonical_ est un point chaud. On a donc procédé à des modifications dans _isPresent_ et _getCanonical_ afin d'introduire _AVX_.<br>
+Nouvelle version de _isPresent_ : 
+```
+bool ConwayBromage::isPresentSSE(uint64_t Kmer){
+    int KmerSize = m_kmerSize-1;
+    uint64_t next = Kmer << 2; //next contains XA where X is the Kmer
+    int numberOfBitsToShift = KmerSize << 1;
+    __m256i canon = m_kmerManipulator->getCanonicalSSE(_mm256_setr_epi64x(next, next+1, next+2, next+3));
+    __m256i canop = m_kmerManipulator->getCanonicalSSE(_mm256_setr_epi64x(Kmer, (Kmer + (1 << numberOfBitsToShift)), (Kmer + (2 << numberOfBitsToShift)), (Kmer + (3 << numberOfBitsToShift))));
+    if(m_sequence[canon[0]])   return true;
+    if(m_sequence[canop[0]])   return true;
+    if(m_sequence[canon[1]])   return true;
+    if(m_sequence[canop[1]])   return true;
+    if(m_sequence[canon[2]])   return true;
+    if(m_sequence[canop[2]])   return true;
+    if(m_sequence[canon[3]])   return true;
+    if(m_sequence[canop[3]])   return true;
+    return false;
+}
+```
+Nouvelle version de _getCanonical_, exemple sur _ACGT_ : 
+```
+__m256i KmerManipulatorACGT::getCanonicalSSE(const __m256i kmer) {
+    __m256i tab = kmer;
+    uint64_t reverseCompl = reverseComplement(kmer[0]);
+    if(reverseCompl < kmer[0]) tab = _mm256_insert_epi64(tab, reverseCompl, 0);
+    reverseCompl = reverseComplement(kmer[1]);
+    if(reverseCompl < kmer[1]) tab = _mm256_insert_epi64(tab, reverseCompl, 1);
+    reverseCompl = reverseComplement(kmer[2]);
+    if(reverseCompl < kmer[2]) tab = _mm256_insert_epi64(tab, reverseCompl, 2);
+    reverseCompl = reverseComplement(kmer[3]);
+    if(reverseCompl < kmer[3]) tab = _mm256_insert_epi64(tab, reverseCompl, 3);
+    return tab;
+}
+```
+On observe sur _perf_ (les version _AVX_ prennent le suffixe _SSE_): 
+[[images/perfIsPresentAVX.PNG]]
+La version de _getCanonical_ avec _AVX_ à un coût moins élevé. Cependant, on observe que la version _AVX_ de _isPresent_ coûte plus chère que la version classique, ce qui est probablement dus aux déclarations supplémentaires qu'imposent _AVX_.<br>
+## Pistes d'améliorations
+Plusieurs solutions d'optimisations s'offrent à nous :<br>
+Nous pouvons revoir la structure de _isPresent_ afin d'implémenter _AVX_ dans _m_sequence_ pour rechercher les emplacements des vecteurs _AVX_ et non plus l'emplacement des éléments un par un.<br>
+Nous pouvons également tenter d'implémenter _AVX_ dans _reverseComplement_. Cela pourrait être bénéfique puisque la fonction effectue de nombreux calculs. De plus, on appelle également _reverseComplement_ pour chaque élément, il pourrait être utile de l'appeler pour le vecteur ___m256_ entier.
