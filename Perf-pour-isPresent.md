@@ -257,3 +257,60 @@ _mm256_cmpeq_epi64(__m256i s1, __m256i s2);
 ``
  qui va comparer les éléments de s1 et s2 entres eux.<br>
 On pourrait appliquer cette instruction dans le _getCanonical_ puis voir si c'est appliquable dans le _isPresent_ ou dans le nouvel opérateur.
+### Utilisation des comparateurs
+On a fait une nouvelle version de _getCanonical_ qui va utiliser les comparateurs d'AVX.<br>
+```
+__m256i KmerManipulatorACGT::getCanonicalVX(const __m256i kmer) {
+    __m256i reverseCompl = reverseComplementAVX(kmer);
+    __m256i cmp1 = _mm256_cmpgt_epi64(kmer, reverseCompl);
+    __m256i cmp2 = _mm256_cmpgt_epi64(reverseCompl, kmer);
+    __m256i and1 = _mm256_and_si256(cmp2, kmer);
+    __m256i and2 = _mm256_and_si256(cmp1, reverseCompl);
+    __m256i ult = _mm256_or_si256(and1, and2);
+    return ult;
+}
+```
+On observe les performances suivantes : 
+[[images/timePerfGetCanonicalCompareInstruction.png]]
+Nous allons maintenant tester le tout dans _isPresent_ pour voir si le gain est significatif : <br>
+[[images/isPresentCompareInstruction.PNG]]
+[[images/isPresentCompareInstru.png]]
+Grâce à la nouvelle version de _getCanonical_, on observe que l'utilisation des instructions de comparaisons de _AVX_ a permis un gain important de rapidité.
+### Recherche sur une version plus rapide sans AVX
+Murat a travaillé en parallèle sur une façon d'optimiser les fonctions sans l'utilisation de AVX. Sa fonction, qui supprime l'utilisation de _getCanonical_, est plus rapide que l'actuelle version _AVX_ de _isPresent_ présentée ci-dessus.<br>
+On a implémenté _AVX_ dans cette version du code afin de voir si ça nous faisait gagner en efficacité :<br>
+La version _AVX_ du code de _isPresent_ proposé par Murat :<br>
+```
+...
+if(Kmer > m_limit) { //we must have nonCompressedKmer < 4^(P-1)
+        cout << "The value of the kmer must be strictly inferior to 4^(P-1) i.e " << m_limit << endl;
+        return false;
+    }
+    uint64_t RC_Kmer = m_kmerManipulator->reverseComplement(Kmer) >> 2;
+    uint64_t RC_Kmer_ShiftedOf2Bits = RC_Kmer << 2;
+    uint64_t next = Kmer << 2;
+
+    __m256i PmerNext = _mm256_setr_epi64x(next, next+1, next+2, next+3);
+    __m256i RC_PmerNext = _mm256_setr_epi64x(RC_Kmer + m_RC_shifted[0], RC_Kmer + m_RC_shifted[1],
+                                            RC_Kmer + m_RC_shifted[2], RC_Kmer + m_RC_shifted[3]);
+    __m256i cmp1 = _mm256_cmpgt_epi64(PmerNext, RC_PmerNext);
+    __m256i cmp2 = _mm256_cmpgt_epi64(RC_PmerNext, PmerNext);
+    __m256i and1 = _mm256_and_si256(cmp2, PmerNext);
+    __m256i and2 = _mm256_and_si256(cmp1, RC_PmerNext);
+    __m256i ultN = _mm256_or_si256(and1, and2);
+    if(operator[](ultN)) return true;
+    __m256i PmerPrev = _mm256_setr_epi64x(Kmer + m_nucleotides_shifted[0], Kmer + m_nucleotides_shifted[1],
+                                         Kmer + m_nucleotides_shifted[2], Kmer + m_nucleotides_shifted[3]);
+    __m256i RC_PmerPrev = _mm256_setr_epi64x(RC_Kmer_ShiftedOf2Bits + m_RC[0], RC_Kmer_ShiftedOf2Bits + m_RC[1],
+                                            RC_Kmer_ShiftedOf2Bits + m_RC[2], RC_Kmer_ShiftedOf2Bits + m_RC[3]);
+    cmp1 = _mm256_cmpgt_epi64(PmerPrev, RC_PmerPrev);
+    cmp2 = _mm256_cmpgt_epi64(RC_PmerPrev, PmerPrev);
+    and1 = _mm256_and_si256(cmp2, PmerPrev);
+    and2 = _mm256_and_si256(cmp1, RC_PmerPrev);
+    __m256i ultP = _mm256_or_si256(and1, and2);
+    if(operator[](ultP)) return true;
+    return false; ...
+```
+[[images/implemnouvelleversAVX.png]]
+[[images/nouvelleversionIsPresent.PNG]]
+L'utilisation d'_AVX_ rend la fonction plus lente, mais réduit son coût sur _perf_
