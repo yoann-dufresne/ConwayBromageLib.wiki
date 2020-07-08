@@ -50,5 +50,22 @@ Version _AVX_ : <br>
 Version sans _AVX_ : <br>
 [[images/conwayBromageConstructClassique.PNG]]
 On observe un léger gain de temps pour la version _AVX_. On peut essayer de faire encore mieux
+## Version _AVX_ de _reverseComplementOfNucleotide_
+On code une version de _reverseComplementOfNucleotide_ utilisant _AVX_ : <br>
+```
+__m256i KmerManipulatorACGT::reverseComplementOfNucleotide(const __m256i nucleotide){
+    __m256i rev0 = _mm256_and_si256(_mm256_cmpeq_epi64(nucleotide, _mm256_set1_epi64x(0)), _mm256_set1_epi64x(3));  //Calculation of the reverse of A
+    __m256i rev1 = _mm256_and_si256(_mm256_cmpeq_epi64(nucleotide, _mm256_set1_epi64x(1)), _mm256_set1_epi64x(2));  //Calculation of the reverse of C
+    __m256i rev2 = _mm256_and_si256(_mm256_cmpeq_epi64(nucleotide, _mm256_set1_epi64x(2)), _mm256_set1_epi64x(1));  //Calculation of the reverse of G
+    __m256i rev3 = _mm256_and_si256(_mm256_cmpeq_epi64(nucleotide, _mm256_set1_epi64x(3)), _mm256_set1_epi64x(0));  //Calculation of the reverse of T
+
+    __m256i ulti = _mm256_or_si256(rev0, rev1);  //Assembly to create one single __m256i
+    ulti = _mm256_or_si256(ulti, rev2);
+    ulti = _mm256_or_si256(ulti, rev3);
+    return ulti;
+}
+```
+Même si cette version est plus efficace que son homologue sans _AVX_, le fait que l'ont ait beosin de remplir les éléments un à un dans le constructeur ne rend pas l'utilisation d'_AVX_ efficace ici. 9 va être le cas pour toutes les fonctions du même type.<br>
+[[images/TestreverseOfNucleotides.png]]
 ## Pistes de réflexion 
-Il faudrait voir s'il n'est pas possible de manipuler les string avec _AVX_. Deplus les fonctions comme _reverseComplementOfNucleotide_ et son homologue ont l'air de pouvoir être adaptées à _AVX_
+Il faudrait voir s'il n'est pas possible de manipuler les string avec _AVX_. Il serait aussi intéressant de pouvoir supprimer le tableau pour pouvoir directement mettre les élements dans le créateur de ___m256i_
