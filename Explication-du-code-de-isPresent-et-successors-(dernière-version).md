@@ -31,6 +31,16 @@ uint8_t ConwayBromage::successors(uint64_t Kmer) const{
     return res;
 }
 ```
+Les principales variables utilisées sont : 
+```
+uint64_t PmerPrev; //contiendra successivement les 4 pmers previous dans la boucle for
+uint64_t RC_PmerPrev; //contiendra le reverse complément du pmer previous courant (change à chaque tour de boucle)
+uint64_t PmerNext; //contiendra d'abord le premier pmer next puis les suivants dans la boucle for
+uint64_t RC_PmerNext; //contiendra le reverse complément du pmer next courant (change à chaque tour de boucle)
+uint64_t RC_Kmer; //contiendra le reverse complément du kmer donnée en paramètre
+uint64_t RC_Kmer_ShiftedOf2Bits; //contiendra RC_Kmer décalé de deux bits vers la gauche
+```
+
 # Pmers next
 
 Pour générer les 4 pmers next, il suffit de décaler le Kmer initiale de 2 bits vers la gauche et d'ajouter soit 0, 1, 2 puis 3 aux 2 derniers bits.
@@ -81,5 +91,5 @@ m_RC[3] = km->reverseComplementOfNucleotide(3);
 
 # Avantages de cette méthode par rapport à la version utilisant getCanonical
 
-1) On remarque que pour une même instance de ConwayBromage certains calculs effectués dans isPresent et successors produisent toujours les mêmes résultats. On pourrait donc éviter de les re-calculer à chaque fois en faisant le calcul une fois dans le constructeur et en stockant le résultat dans des attributs. Ceci permet de gagner beaucoup de temps d'exécution.
-2) La version utilisant getCanonical, fait 8 appels à getCanonical. Si on analyse l'exécution de cette version on constate que getCanonical est un point chaud. On peut éviter de l'utiliser à partir du reverse complément du kmer et en faisant certaines opérations de décalages de bits et des additions. Ceci permet également de gagner en rapidité.
+1) On remarque que pour une même instance de ConwayBromage certains calculs effectués dans isPresent et successors produisent toujours les mêmes résultats. On pourrait donc éviter de les re-calculer à chaque fois en faisant le calcul ***une fois** dans le constructeur et en stockant le résultat dans des attributs. Ceci permet de gagner beaucoup de temps d'exécution.
+2) La version utilisant getCanonical, fait 8 appels à getCanonical. Si on analyse l'exécution de cette version avec l'outil perf on constate que getCanonical est un ***point chaud**. On peut éviter de l'utiliser à partir du reverse complément du kmer et en faisant certaines opérations de décalages de bits et des additions. Ceci permet également de gagner en rapidité.
