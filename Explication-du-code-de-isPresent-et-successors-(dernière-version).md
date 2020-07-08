@@ -93,3 +93,9 @@ m_RC[3] = km->reverseComplementOfNucleotide(3);
 
 1) On remarque que pour une même instance de ConwayBromage certains calculs effectués dans isPresent et successors produisent toujours les mêmes résultats. On pourrait donc éviter de les re-calculer à chaque fois en faisant le calcul ***une fois** dans le constructeur et en stockant le résultat dans des attributs. Ceci permet de gagner beaucoup de temps d'exécution.
 2) La version utilisant getCanonical, fait 8 appels à getCanonical. Si on analyse l'exécution de cette version avec l'outil perf on constate que getCanonical est un ***point chaud**. On peut éviter de l'utiliser à partir du reverse complément du kmer et en faisant certaines opérations de décalages de bits et des additions. Ceci permet également de gagner en rapidité.
+
+# Comparaison des performances des deux versions
+
+Pour tester les différences de vitesses, j'ai effectué 10 millions d'appels sur les deux versions de isPresent et successors avec différents taux de présence des k-mers. On constate que c'est globalement beaucoup plus rapide. Dans la réalité, les taux de présence vont je pense être proche de zéro, càd un gain d'environ 20% par rapport aux deux anciennes versions.
+
+[[images/perf_murat/OldSuccessorsVersusNew.png]]
