@@ -98,4 +98,4 @@ m_RC[3] = km->reverseComplementOfNucleotide(3);
 
 Pour tester les différences de vitesses, j'ai effectué 10 millions d'appels sur les deux versions de isPresent et successors avec différents taux de présence des k-mers. On constate que c'est globalement beaucoup plus rapide. Dans la réalité, les taux de présence vont je pense être proche de zéro, càd un gain d'environ 20% par rapport aux deux anciennes versions.
 
-[[images/perf_murat/OldSuccessorsVersusNew.png]]
+[[images/perf_murat/ComparisonOldVsNewMethods.png]]
