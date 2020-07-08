@@ -1,4 +1,4 @@
-Voici tout d'abord, le code de la fonction successors : 
+Il y a ci-dessous le code de la fonction successors. Le code de la fonction isPresent est identique mis-à-part le fait que on fait un return true si on trouve un pmer.
 ```
 uint8_t ConwayBromage::successors(uint64_t Kmer) const{
     if(Kmer > m_limit) { //we must have nonCompressedKmer < 4^(P-1)
