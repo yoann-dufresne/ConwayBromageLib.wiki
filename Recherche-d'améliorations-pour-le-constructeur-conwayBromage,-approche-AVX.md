@@ -83,36 +83,4 @@ _mm256_setr_epi8()
 ### Disparition du tableau de gestion
 Dans la version _AVX_ actuelle, on gère l'encodage en stockant les k-mers encodés dans un tableau de 4 _uint64_t_ et ensuite on envoie les éléments du tableau dans un __m256i_.<br>
 Le but est de rentrer directement les éléments dans le __m256i_, ce qui devrait théoriquement nous faire gagner un peu de rapidité.<br>
-Le problème vient de la forme des fichiers (pour l'instant .txt) qui nous traitons :<br>
-Ils sont de la forme : _k-mer\tnombre d'apparition_. Pour faire la lecture mot à mot, on utilise 2 fois ``kmerFlux >> word;`` pour sauter le nombre d'apparition. Le fait d'avoir besoin de faire 2 appels nous empêche de directement entrer _word_ dans le __m256i_. On a donc fait une petite fonction qui va renvoyer le bon string pour directement faire appel à _encode_ dans le __m256_ :<br>
-```
-string rightWord(istream& kmer){
-    string word("");
-    kmer >> word;  //Skip the number of apparition
-    kmer >> word; //the word we want to encode
-    return word;
-}
-```
-Extrait des modifications du code du constructeur : <br>
-```
-...
-kmerFlux >> word;
-while(j < numberOfKmer){
-        __m256i kmerVec;
-        if(j < 4){ //For the first loop, we need to call "kmerFlux >> word" only one time
-            kmerVec = _mm256_setr_epi64x(m_kmerManipulator->encode(word), m_kmerManipulator->encode(rightWord(kmerFlux)), //call encode directly in kmerVec
-                                         m_kmerManipulator->encode(rightWord(kmerFlux)), m_kmerManipulator->encode(rightWord(kmerFlux)));
-        }else{ //Need to call 2 times for every other loops
-            kmerVec = _mm256_setr_epi64x(m_kmerManipulator->encode(rightWord(kmerFlux)), m_kmerManipulator->encode(rightWord(kmerFlux)),
-                                         m_kmerManipulator->encode(rightWord(kmerFlux)), m_kmerManipulator->encode(rightWord(kmerFlux)));
-        }
-        __m256i verif = m_kmerManipulator->getCanonicalAVX(kmerVec);  //verifying __m256
-        if(_mm256_testc_si256(verif, kmerVec) == 0){
-            cout << "The file is not completely canonical" << endl;
-            exit(1); //EXIT_FAILURE
-        } ...
-```
-On observe les performances suivantes : <br>
-[[images/AddRightWordCBConstructor.png]]
-[[images/ConstructAVX+rightWord.PNG]]
-On gagne encore un peu de rapidité par rapport à la version précédente.
+Après plusieurs essais, on se rend compte qu'il n'est pas possible de donner 4 éléments en même temps. Le parcours se fait de manière non concurrente, ce qui fait que les éléments ne se place pas nécessairement dans l'ordre dans le __m256_. Un vecteur en désordre sera inutilisable, il ne nous sera donc pas possible d'envisager cette possibilité.
