@@ -1,6 +1,6 @@
 # Amélioration du constructeur de CB
 
-Dans la version actuelle, le constructeur construit l'objet pour le fichier ecoli_count.txt en 53 secondes sur mon ordinateur. Divers tests ont été effectués pour l'améliorer.
+Dans la version actuelle, le constructeur construit l'objet pour le fichier ecoli_count.txt en **53 secondes** sur mon ordinateur. Divers tests ont été effectués pour l'améliorer.
 La première version du constructeur est pour rappel :
 ```
 ConwayBromage::ConwayBromage(istream& kmerFlux, KmerManipulator* km){
@@ -68,7 +68,7 @@ ConwayBromage::ConwayBromage(istream& kmerFlux, KmerManipulator* km){
     }
 ```
 
-La fonction s'exécute cette fois en **13 secondes** sur l'analyse du fichier ecoli_count.txt. Soit une amélioration d'environ 80% en temps d'exécution.
+La fonction s'exécute cette fois en **13 secondes** sur l'analyse du fichier ecoli_count.txt. Soit une amélioration d'environ **80%** en temps d'exécution.
 
 # Ce qui a été modifié
 1) Désormais on ne lit plus mot par mot mais ligne par ligne avec la fonction getline. 
