@@ -86,6 +86,6 @@ Le but est de rentrer directement les éléments dans le __m256i_, ce qui devrai
 Après plusieurs essais, on se rend compte qu'il n'est pas possible de donner 4 éléments en même temps. Le parcours se fait de manière non concurrente, ce qui fait que les éléments ne se place pas nécessairement dans l'ordre dans le __m256_. Un vecteur en désordre sera inutilisable, il ne nous sera donc pas possible d'envisager cette possibilité.
 ## Conclusions sur l'utilisation d'_AVX_
 Les tests précédents ont été effectués pour des __11-mers_. On se rend compte que lorsque l'on augmente k, la version AVX du constructeur devient de moins en moins intéressante par rapport à la version d'origine.
-[[images]]
+[[images/conwayBromageConstructAVX31mers.png]]
 L'utilisation d'_AVX_ pour le constructeur semble être compliquée.<br>
 On pourrait essayer de paralléliser l'utilisation de _encode_, mais cela impliquerait toujours l'utilisation d'un array pour d'abord stocker les mots, et ensuite les encoder (mettre tous les mots dans la version AVX de _encode_ risque de désordonner le tri, comme expliqué plus haut) ce qui risque de ne pas être plus rapide, mais au contraire de rajouter du temps d'exécution.
