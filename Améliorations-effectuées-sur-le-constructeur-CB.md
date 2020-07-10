@@ -73,8 +73,8 @@ La fonction s'exécute cette fois en **13 secondes** sur l'analyse du fichier ec
 
 # Ce qui a été modifié
 1) Désormais on ne lit plus mot par mot mais ligne par ligne avec la fonction getline. 
-2) On donne le résultat de la lecture de la ligne DIRECTEMENT à la fonction encode. Comme cette fonction encode seulement les K premiers caractères, nous n'avons nullement besoin de traiter la ligne (avec un ligne.substr((0, K)) par exemple) ce qui permet un gain en vitesse considèrable. 
-3) Les fonction encode ont été modifiées pour être plus rapide. Voici le code de l'ancienne version de encode pour les kmers en format ACTG :
+2) On donne le résultat de la lecture de la ligne DIRECTEMENT à la fonction encode. Comme cette fonction encode seulement les K premiers caractères, nous n'avons nullement besoin de traiter la ligne pour récupérer uniquement le kmer (avec un ligne.substr((0, K)) par exemple) ce qui permet un gain en vitesse considèrable. 
+3) Les fonctions **encode** (et decode) ont été modifiées pour être plus rapide. Voici le code de l'ancienne version de encode pour les kmers en format ACTG :
 ```
 uint64_t KmerManipulatorACTG::encode(const string word) {
    uint64_t hash = 0;
@@ -116,7 +116,7 @@ uint64_t KmerManipulatorACTG::encode(const string &word) {
     return res;    //return the final hash of the sequence
 }
 ```
-La nouvelle version va plus rapidement. C'est dû au fait qu'on ne fait plus de tests (if), on déduit directement la valeur associée au caractère à l'aide d'un tableau et de la valeur des 3 premiers bits de chaque caractère du kmer. Aussi, on fait un passage par référence su string contrairement à la précédente version ce qui évite la copie. Par exemple, dans le fichier ecoli_count (un fichier de 3 Go) on va copier chaque ligne avec la précédente version ce qui n'est clairement pas optimal. En effet, si je modifie le passage par référence en passage par copie. Le temps de traitement du fichier ecoli passe de 13 secondes à 18.
+La nouvelle version va plus rapidement. C'est dû au fait qu'on ne fait plus de tests (if), on déduit directement la valeur associée au caractère à l'aide d'un **tableau** et de la valeur des **3 premiers bits** de chaque caractère du kmer. Aussi, on fait un passage par **référence** du string contrairement à la précédente version ce qui évite la copie. Par exemple, dans le fichier ecoli_count (un fichier de 3 Go) on va copier chaque ligne avec la précédente version ce qui n'est clairement pas optimal. En effet, si je modifie le passage par référence en passage par copie. Le temps de traitement du fichier ecoli passe de **13 secondes à 18**.
 
 Sur l'analyse perf de la dernière version du constructeur, on constate clairement une grande diminution de la consommation de la fonction encode :
 [[images/perf_murat/CB_new_ecoli.png]]
