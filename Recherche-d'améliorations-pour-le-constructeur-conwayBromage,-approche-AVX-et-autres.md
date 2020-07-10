@@ -89,3 +89,111 @@ Les tests précédents ont été effectués pour des __11-mers_. On se rend comp
 [[images/conwayBromageConstructAVX31mers.png]]
 L'utilisation d'_AVX_ pour le constructeur semble être compliquée.<br>
 On pourrait essayer de paralléliser l'utilisation de _encode_, mais cela impliquerait toujours l'utilisation d'un array pour d'abord stocker les mots, et ensuite les encoder (mettre tous les mots dans la version AVX de _encode_ risque de désordonner le tri, comme expliqué plus haut) ce qui risque de ne pas être plus rapide, mais au contraire de rajouter du temps d'exécution.
+# Autres pistes d'améliorations
+L'implémentation optimisée d'_AVX_ dans le constructeur semble difficile. Nous allons regarder s'il n'y a pas moyen d'améliorer les performances en modifiant certains aspects du code, sans pour autant faire appel au jeu d'instruction.
+## Les appels successifs à ``>>``
+Dans le code actuel, on fait appel à ``kmerFlux >> word`` pour pouvoir lire le fichier mot à mot. Un mot sur 2 est un chiffre (l'occurrence d'apparition), on utilise donc 2 appels à ``kmerFlux >> word`` pour un tour de boucle. SI on pouvait compresser ces appels, on devrait théoriquement pouvoir se déplacer plus vite.<br>
+Extrait du code actuel :<br>
+```
+...
+while(kmerFlux >> word) { //Read of a uncompressed k-mer
+        uint64_t kmer = m_kmerManipulator->encode(word); 
+        if (m_kmerManipulator->getCanonical(kmer) != kmer) {
+            cout << "The file is not completely canonical" << endl;
+            exit(1); //EXIT_FAILURE
+        }
+        kmerFlux >> word;  //Number of apparition of this k-mer in the sequence
+        builder.set(kmer);
+    }
+...
+```
+Extrait du nouveau code :<br>
+```
+while(kmerFlux >> word >> numb) { //Read the k-mer and the number of apparition in the same line
+        uint64_t kmer = m_kmerManipulator->encode(word);
+        if (m_kmerManipulator->getCanonical(kmer) != kmer) {
+            cout << "The file is not completely canonical" << endl;
+            exit(1); //EXIT_FAILURE
+        }
+        builder.set(kmer);
+    }
+```
+On obtient les performances suivantes en testant le constructeur sur le fichier **ecoli_count.txt** : 
+[[images/testEcolidoublefleche.png]]
+_perf_ pour le nouveau code du constructeur :<br>
+[[images/constructorDoubleFleche.PNG]]
+_perf_ pour l'original :<br>
+[[images/constructorOriginal.PNG]]
+Le gain de rapidité est visible à tous les niveaux. On s'aperçoit par ailleurs que la fonction _encode_ a un coput assez élevé, il pourrait être intéressant de regarder si on peut l'améliorer.
+## La fonction _encode_
+_encode_ prend en paramètre un _string_ et retourne un _uint64_t_, il va donc être difficile d'utiliser les instructions _AVX_ dessus. Après [quelques recherches](https://www.diego.assencio.com/?index=79a3928625303f53593f2112ebd8ac86), il semble que l'utilisation d'un _switch_ pourrait faire gagner du temps.
+Nouvelle version de _encode_, pour _ACTG_ :<br>
+```
+uint64_t KmerManipulatorACTG::encode(const string word) {
+    uint64_t hash = 0;
+    uint64_t charval(0);
+    for(uint i = 0 ; i < m_size ; i++){   //We go through the sequence to encode each nucleotides
+        hash <<= 2; // We shift 2 bits to the right
+        switch (word[i]) {
+            case 'C':
+                charval = 1;
+                break;
+            case 'T':
+                charval = 2;
+                break;
+            case 'G':
+                charval = 3;
+                break;
+            default:
+                charval = 0;
+        }
+        hash += charval;
+    }
+    return hash;    //return the final hash of the sequence
+}
+```
+ On obtient les résultats suivants :<br>
+[[images/testEcolidoublefleche+swicthEncode.png]]
+[[images/constructorDoubleFleche+switchencode.PNG]]
+On observe que la consommation de _encode_ a baissé et qu'on a gagné du temps au niveau du constructeur.<br>
+Avec les 2 modifications précédentes, on a gagné un peu moins de **14% de temps d'exécution**.
+## Autres tentatives 
+Comme on a observé un gain de temps grâce au _switch_ plus haut, on a essayé de l'implanter là où c'était possible dans le constructeur :<br>
+Extrait du code original où l'on va implémenter le _switch_ :<br>
+```
+for(int i = 0; i < 4; i++){
+        //for next and previous pmers
+        char nucleotideOfI = m_kmerManipulator->decodeNucleotide(i);
+        if(nucleotideOfI == 'A'){ 
+            m_correspondingBitValueForNextPmers[i] = 128;
+            m_correspondingBitValueForPrevPmers[i] = 8;  
+        } else if(nucleotideOfI == 'C') {     
+            m_correspondingBitValueForNextPmers[i] = 64; 
+            m_correspondingBitValueForPrevPmers[i] = 4; 
+        } else if(nucleotideOfI == 'G') {
+            m_correspondingBitValueForNextPmers[i] = 32; 
+            m_correspondingBitValueForPrevPmers[i] = 2; 
+        } else {//'T'
+            m_correspondingBitValueForNextPmers[i] = 16; 
+            m_correspondingBitValueForPrevPmers[i] = 1; 
+        }
+    }
+```
+Les observations ne sont pas concluantes : 
+[[images/testEcolidoublefleche_encodeNucleotidesTests.png]]
+<br>
+On a également cherché à minimiser le plus possible les boucles, notamment la boucle _while_ qui compte le nombres de k-mer contenus : 
+```
+ while(getline(kmerFlux, line)){
+        numberOfKmer++;
+    } 
+```
+On a pour cela utilisé la fonction _count_ afin de supprimer le _while_ :<br>
+```
+numberOfKmer=count(istreambuf_iterator<char>(kmerFlux),
+                           istreambuf_iterator<char>(), '\n');
+```
+On observe une très légère diminution, mais pas assez importante pour qu'elle soit concluante :  
+[[images/testEcolidoublefleche_algoCount.png]]
+## Nouvelles pistes
+Il faudrait voir s'il n'est pas possible d'encore améliorer _encode_. De plus, peut être que l'utilisation des _threads_ pourrait s'avérée utile dans une logique de distributeur-consommateur.
