@@ -66,6 +66,7 @@ ConwayBromage::ConwayBromage(istream& kmerFlux, KmerManipulator* km){
         }
         builder.set(k);   
     }
+    ...(initialisation du cache)
 ```
 
 La fonction s'exécute cette fois en **13 secondes** sur l'analyse du fichier ecoli_count.txt. Soit une amélioration d'environ **80%** en temps d'exécution.
