@@ -38,7 +38,7 @@ ConwayBromage::ConwayBromage(istream& kmerFlux, KmerManipulator* km){
 Une analyse sur perf révèle le constat suivant : environ 40% du temps est passé dans la fonction encode.
 [[images/perf_murat/CB_old_ecoli.png]]
 
- Aussi (ce qui n'est pas montré), c'est que la lecture mot par mot (avec flux >> word) est très lente. Après plusieurs améliorations, je suis arrivé à la version suivante du constructeur :
+ Aussi (ce qui n'est pas montré), c'est que la lecture mot par mot (avec flux >> word) est très lente. Après plusieurs tentatives  d'améliorations, je suis arrivé à la version suivante du constructeur :
 ```
 ConwayBromage::ConwayBromage(istream& kmerFlux, KmerManipulator* km){
     m_kmerManipulator = km;
