@@ -92,7 +92,7 @@ Il faudra utiliser mprof :<br>
 mprof run ./myprog
 mprof plot
 ```
-La fonction de la SDSL ``size_in_mega_bytes()`` appliqué sur ``m_sequence`` retourne des résultats différents de la réalité. J'ai testé sur htop et la consommation mémoire indiqué sur htop était plus proche de celle renvoyé par mprof.
+La fonction de SDSL **size_in_mega_bytes()** appliqué sur **m_sequence** retourne des résultats différents de la réalité. J'ai testé sur htop et la consommation mémoire indiqué sur htop était plus proche de celle renvoyé par mprof.
 ### Jellyfish
 On peut voir de combien de mémoire on va voir besoin avec la commande ``mem``. On peut penser que l'index stocké occupera approximativement cette espace.
 ```
