@@ -27,7 +27,7 @@ cout << "Time of work : " << durationmicro << " microseconds " << endl;
 Jellyfish est un outil similaire à BLight. Il qui permet de compter les k-mers (càd qu'il ecrit dans un fichier tous les k-mers existants pour une taille fixé avec leur nombre d'apparition) et donne la possibilité de vérifier la présence/absence d'un k-mer dans les données.
 Il prend en entrée des fichiers fasta contenant des séquences ADN. Il produit en sortie un fichier binaire (.jf) qui contient les k-mers et leur nombre d'apparition. Pour compter les k-mers avec _Jellyfish_ :<br>
 ```
-jellyfish count -m 31 -s 100M -t 10 -C .file.fasta -o mer_counts.jf
+jellyfish count -m 31 -s 100M -t 10 -C reads.fasta -o mer_counts.jf
 ```
 Il va compter tous les 31-mers (-m 31) canoniques (-C), en utilisant un hash avec 100 millions d'éléments (-s 100M) et 10 threads (-t 10), du fichier reads.fasta. La sortie sera le fichier binaire "mer_counts.jf". Ce fichier peut-être convertit en un fichier compréhensible par un être humain avec la commande "jellyfish dump"
 ```
@@ -87,12 +87,12 @@ I am glad you are here with me. Here at the end of all things.
 ```
 ## La taille de la structure
 ### ConwayBromage
-On pourrait utiliser la fonction de la SDSL ``size_in_mega_bytes()`` sur ``m_sequence`` pour en connaître la taille. (A vérifier, Yoann avait dit que c'était peu être pas top comme fonction).<br>
-On devrait pouvoir aussi apercevoir des choses avec :<br>
+Il faudra utiliser mprof :<br>
 ```
 mprof run ./myprog
 mprof plot
 ```
+La fonction de la SDSL ``size_in_mega_bytes()`` appliqué sur ``m_sequence`` retourne des résultats différents de la réalité. J'ai testé sur htop et la consommation mémoire indiqué sur htop était plus proche de celle renvoyé par mprof.
 ### Jellyfish
 On peut voir de combien de mémoire on va voir besoin avec la commande ``mem``. On peut penser que l'index stocké occupera approximativement cette espace.
 ```
