@@ -24,10 +24,25 @@ auto durationmicro = duration_cast<microseconds>( en - beg ).count();   //Calcul
 cout << "Time of work : " << durationmicro << " microseconds " << endl;
 ```
 ### Jellyfish
-Pour indexer les données avec _Jellyfish_ :<br>
+Jellyfish est un outil similaire à BLight. Il qui permet de compter les k-mers (càd qu'il ecrit dans un fichier tous les k-mers existants pour une taille fixé avec leur nombre d'apparition) et donne la possibilité de vérifier la présence/absence d'un k-mer dans les données.
+Il prend en entrée des fichiers fasta contenant des séquences ADN. Il produit en sortie un fichier binaire (.jf) qui contient les k-mers et leur nombre d'apparition. Pour compter les k-mers avec _Jellyfish_ :<br>
 ```
-jellyfish count -m 31 -s 100M -t 10 -C .file.fasta
+jellyfish count -m 31 -s 100M -t 10 -C .file.fasta -o mer_counts.jf
 ```
+Il va compter tous les 31-mers (-m 31) canoniques (-C), en utilisant un hash avec 100 millions d'éléments (-s 100M) et 10 threads (-t 10), du fichier reads.fasta. La sortie sera le fichier binaire "mer_counts.jf". Ce fichier peut-être convertit en un fichier compréhensible par un être humain avec la commande "jellyfish dump"
+```
+jellyfish dump mer_counts.jf > mer_counts_dumps.fa
+
+mer_counts_dump.fa contiendra par exemple :
+>18
+AAAAAAA
+>8
+ACACGGA
+>3
+ACATAGC
+...
+```
+
 On utilise un _.fasta_. (Pour moi c'est indexé à partir du moment où on peut commencer à faire des opérations dessus).<br>
 **-m** c'est pour la taille des _k-mers_ (le _k_)<br>
 **-s** c'est le hachage, je crois que ça représente le nombre d'éléments que doit contenir la sortie de ``jellyfish count`` (le _mer_count.jf_)<br>
@@ -42,8 +57,14 @@ Pour indexer les données avec _Blight_ :<br>
 ```
 ./bench_blight -g file.fasta 
 ```
-L'option **-q** fait la même chose mais donne des infos en plus à la fin, comme les erreurs.<br>
-**-k**  est la taille des _k-mers_, par défaut à 31.<br>
+Les 3 options principaux sont :
+
+-g <graph.fasta> : le graphe de de bruijn à indexer. Il est encodé dans un fichier en format fasta. Il est recommandé d'utiliser BCALM2(https://github.com/GATB/bcalm) pour construire un tel graphe depuis une liste de séquences.
+
+-q <query_sequences.fasta> : liste de k-mers dont on aimerait savoir la présence/absence dans le graphe. Fichier sous format fasta aussi.
+
+-k <nombre> : taille de k-mer utilisé pour le graphe, par défaut à 31.<br>
+
 Il y a d'autres options plus tournées vers la performances, je ne sais pas si on en aura vraiment besoin.<br>
 La commande donne des infos, dont le temps nécessaire pour créer l'index :<br>
 ```
@@ -92,6 +113,8 @@ On a déjà générer des k-mers aléatoires pour les tests de performances. Il 
 On peut chercher la présence d'un k-mer avec ``query``. En fait, il va compter le nombre d'apparition du k-mer, don si c'est supérieur à 0, c'est que le k-mer est présent, sinon non. Je ne crois pas que _Jellyfish possède d'autres moyen de trouver un k-mer_.
 ```
 jellyfish query mer_counts.jf AACGTTG //we look for AACGTTG presence
+
+La commande va retourner par exemple : AACGTTG 19
 ```
 _Blight_
 Je crois qu'on peut chercher dans les éléments du **-g** les éléments du **-q**, mais c'est vraiment pas sûr.<br>
