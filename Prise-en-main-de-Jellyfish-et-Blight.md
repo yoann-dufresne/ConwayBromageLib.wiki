@@ -116,12 +116,66 @@ jellyfish query mer_counts.jf AACGTTG //we look for AACGTTG presence
 
 La commande va retourner par exemple : AACGTTG 19
 ```
+**==========================================================================**<br>
+**==========================================================================**<br>
+**Mise à jour : **<br>
+```
+elements_we_look_for.fastq : 
+>my_one_fasta1
+ACGTTCGA
+>my_one_fasta2
+CCCCCCCC
+>my_one_fasta3
+CGTTCGAG
+```
+et
+```
+sequence.fastq : 
+>my_query_fasta
+ACGTTCGAG
+>my_query_fasta2
+TTTTTTTTC
+```
+Rechercher les éléments avec _Jellyfish_ :
+```
+jellyfish count -m 8 -s 100M -t 10 -C sequence.fastq 
+jellyfish query mer_counts.jf -s elements_we_look_for.fastq
+```
+**==========================================================================**<br>
+**==========================================================================**
 _Blight_
 Je crois qu'on peut chercher dans les éléments du **-g** les éléments du **-q**, mais c'est vraiment pas sûr.<br>
 Ca aurait la forme suivant : 
 ```
-./bench_blight -g ./searching_file.fasta -q ./elements_we_loop_for_file.fasta 
+./bench_blight -g ./searching_file.fasta -q ./elements_we_look_for_file.fasta 
 ```
+**==========================================================================**<br>
+**==========================================================================**<br>
+**Mise à jour : **<br>
+Par exemple : 
+```
+elements_we_look_for.fastq : 
+>my_one_fasta1
+ACGTTCGA
+>my_one_fasta2
+CCCCCCCC
+>my_one_fasta3
+CGTTCGAG
+```
+et
+```
+sequence.fastq : 
+>my_query_fasta
+ACGTTCGAG
+>my_query_fasta2
+TTTTTTTTC
+```
+Rechercher les éléments avec _Blight_ : 
+```
+./bench_blight -g ../sequence.fastq -q ../elements_we_look_for.fastq -k 8 -m 5
+```
+**==========================================================================**<br>
+**==========================================================================**
 ## Requête sur _contrains_ pour des k-mers génomiques
 Il va falloir faire comme pour les tests de perf, sauf que cette fois les k-mers doivent se suivrent. Par exemple, si je veux une liste de 4-mers : 
 ```
